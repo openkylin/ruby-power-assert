@@ -1,0 +1,2 @@
+version=4
+https://github.com/k-tsj/power_assert/releases .*/v(.*).tar.gz
