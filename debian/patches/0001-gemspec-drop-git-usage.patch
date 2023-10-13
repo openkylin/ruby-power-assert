@@ -7,7 +7,7 @@ Subject: gemspec: drop git usage
  1 file changed, 1 insertion(+), 1 deletion(-)
 
 diff --git a/power_assert.gemspec b/power_assert.gemspec
-index 19e00a4..8099a29 100644
+index 0e8d21b..9353356 100644
 --- a/power_assert.gemspec
 +++ b/power_assert.gemspec
 @@ -12,7 +12,7 @@ Gem::Specification.new do |s|
