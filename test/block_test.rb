@@ -4,7 +4,6 @@ end
 
 require_relative 'test_helper'
 require 'set'
-require 'pry'
 
 class TestBlockContext < Test::Unit::TestCase
   include PowerAssertTestHelper
@@ -277,8 +276,6 @@ END
     end
 
     sub_test_case 'attribute' do
-      # TracePoint cannot trace attributes
-      # https://bugs.ruby-lang.org/issues/10470
       setup do
         @obj = Class.new do
           attr_accessor :to_i
@@ -288,23 +285,40 @@ END
       end
 
       t do
-        assert_equal <<END.chomp, assertion_message {
+        older = <<END.chomp
           @obj.to_i.to_i.to_s
           |              |
           |              "0"
           #<Class>
 END
+        newer = <<END.chomp
+          @obj.to_i.to_i.to_s
+          |    |    |    |
+          |    |    |    "0"
+          |    |    0
+          |    0
+          #<Class>
+END
+        assert_includes [older, newer], assertion_message {
           @obj.to_i.to_i.to_s
         }
       end
 
       t do
-        assert_equal <<END.chomp, assertion_message {
+        older = <<END.chomp
           true ? @obj.to_i.to_s : @obj.to_i
                  |         |
                  |         "0"
                  #<Class>
 END
+        newer = <<END.chomp
+          true ? @obj.to_i.to_s : @obj.to_i
+                 |    |    |
+                 |    |    "0"
+                 |    0
+                 #<Class>
+END
+        assert_includes [older, newer], assertion_message {
           true ? @obj.to_i.to_s : @obj.to_i
         }
       end
@@ -378,23 +392,14 @@ END
 
   sub_test_case 'alias_method' do
     def setup
-      begin
-        PowerAssert.configure do |c|
-          c._trace_alias_method = true
-        end unless PowerAssert.const_get(:SUPPORT_ALIAS_METHOD)
-        @o = Class.new do
-          def foo
-            :foo
-          end
-          alias alias_of_iseq foo
-          alias alias_of_cfunc to_s
+      @o = Class.new do
+        def foo
+          :foo
         end
-        yield
-      ensure
-        PowerAssert.configure do |c|
-          c._trace_alias_method = false
-        end unless PowerAssert.const_get(:SUPPORT_ALIAS_METHOD)
+        alias alias_of_iseq foo
+        alias alias_of_cfunc to_s
       end
+      yield
     end
 
     t do
@@ -409,9 +414,6 @@ END
     end
 
     t do
-      unless PowerAssert.const_get(:SUPPORT_ALIAS_METHOD)
-        omit 'alias of cfunc is not supported yet'
-      end
       assert_match Regexp.new(<<END.chomp.gsub('|', "\\|")),
         assertion_message { @o.new.alias_of_cfunc }
                             |  |   |
@@ -539,25 +541,25 @@ END
   end
 
   data(
-       '_colorize_message/_use_pp' => [true,  true],
-       '_colorize_message'         => [true, false],
-       '_use_pp'                   => [false, true]
+       'colorize_message/inspector(pp)' => [true,  :pp],
+       'colorize_message'               => [true,  :p ],
+       'inspector(pp)'                  => [false, :pp]
   )
-  def test_colorized_pp((_colorize_message, _use_pp))
+  def test_colorized_pp((colorize_message, inspector))
     begin
       PowerAssert.configure do |c|
         c.lazy_inspection = true
-        c._colorize_message = _colorize_message
-        c._use_pp = _use_pp
+        c.colorize_message = colorize_message
+        c.inspector = inspector
       end
-      assert_equal <<END.chomp, Pry::Helpers::Text.strip_color(assertion_message {
+      assert_equal <<END.chomp, strip_color(assertion_message {
         0 == 0
           |
           true
 END
         0 == 0
       })
-      if _colorize_message
+      if colorize_message and IRB::Color.colorable?
         assert_not_equal <<END.chomp, assertion_message {
           0 == 0
             |
@@ -568,8 +570,8 @@ END
       end
     ensure
       PowerAssert.configure do |c|
-        c._use_pp = false
-        c._colorize_message = false
+        c.inspector = :p
+        c.colorize_message = false
         c.lazy_inspection = false
       end
     end
@@ -597,22 +599,5 @@ END
 ENDA
       String(a) + String(@b) + String(@@c) + String($d)
 ENDB
-  end
-
-  def test_workaround_for_ruby_2_2
-    assert_nothing_raised do
-      assertion_message { Thread.new {}.join }
-    end
-  end
-
-  class H < Hash
-    alias aref []
-    protected :aref
-  end
-
-  def test_workaround_for_bug11182
-    assert_nothing_raised do
-      {}[:a]
-    end
   end
 end
