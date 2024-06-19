@@ -1,28 +1,27 @@
 Source: ruby-power-assert
-Maintainer: Openkylin Developers <packaging@lists.openkylin.top>
 Section: ruby
-Testsuite: autopkgtest-pkg-ruby
 Priority: optional
-Build-Depends: debhelper-compat (= 12),
-               gem2deb,
+Maintainer: Openkylin Developers <packaging@lists.openkylin.top>
+Build-Depends: debhelper-compat (= 13),
+               gem2deb (>= 1),
                rake,
                ruby-bundler,
                ruby-byebug,
                ruby-simplecov,
                ruby-test-unit,
                pry
-Standards-Version: 4.5.0
+Standards-Version: 4.6.1
 Vcs-Browser: https://gitee.com/openkylin/ruby-power-assert
 Vcs-Git: https://gitee.com/openkylin/ruby-power-assert.git
-Homepage: https://github.com/k-tsj/power_assert
-XS-Ruby-Versions: all
+Homepage: https://github.com/ruby/power_assert
+Testsuite: autopkgtest-pkg-ruby
 Rules-Requires-Root: no
 
 Package: ruby-power-assert
 Architecture: all
-XB-Ruby-Versions: ${ruby:Versions}
 Multi-Arch: foreign
 Depends: ${misc:Depends},
+         ${ruby:Depends},
          ${shlibs:Depends}
 Description: library showing values of variables and method calls in an expression
  Power Assert shows each value of variables and method calls in the
