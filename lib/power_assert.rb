@@ -7,7 +7,7 @@ begin
     captured = false
     TracePoint.new(:return, :c_return) do |tp|
       captured = true
-      unless tp.binding and tp.return_value
+      unless tp.return_value and tp.callee_id
         raise ''
       end
     end.enable { __id__ }
@@ -17,21 +17,14 @@ rescue
   raise LoadError, 'Fully compatible TracePoint API required'
 end
 
-require 'power_assert/version'
-require 'power_assert/configuration'
 require 'power_assert/context'
+require 'power_assert/configuration'
+require 'power_assert/version'
 
 module PowerAssert
   POWER_ASSERT_LIB_DIR = File.dirname(caller_locations(1, 1).first.path)
   INTERNAL_LIB_DIRS = {PowerAssert => POWER_ASSERT_LIB_DIR}
   private_constant :POWER_ASSERT_LIB_DIR, :INTERNAL_LIB_DIRS
-
-  # For backward compatibility
-  IGNORED_LIB_DIRS = INTERNAL_LIB_DIRS
-  private_constant :IGNORED_LIB_DIRS
-  if respond_to?(:deprecate_constant)
-    deprecate_constant :IGNORED_LIB_DIRS
-  end
 
   class << self
     def start(assertion_proc_or_source, assertion_method: nil, source_binding: TOPLEVEL_BINDING)
