@@ -1,3 +1,7 @@
 ---
-Repository: https://github.com/k-tsj/power_assert.git
-Repository-Browse: https://github.com/k-tsj/power_assert
+Archive: GitHub
+Bug-Database: https://github.com/ruby/power_assert/issues
+Bug-Submit: https://github.com/ruby/power_assert/issues/new
+Changelog: https://github.com/ruby/power_assert/releases
+Repository: https://github.com/ruby/power_assert.git
+Repository-Browse: https://github.com/ruby/power_assert
